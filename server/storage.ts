@@ -110,15 +110,14 @@ export class DatabaseStorage implements IStorage {
   async getUserAchievements(userId: number): Promise<any[]> {
     const pool = await getConnection();
     const [rows] = await pool.execute(`
-      SELECT ua.*, a."Title" as title, a."Category" as category, 
-             l."Name" as level_name, t."Name" as type_name, 
-             ua."Points" as points, ua."Status" as status
-      FROM "UserAchievements" ua
-      JOIN "Achievements" a ON ua."FK_achievement_id" = a."ID_achievement"
-      LEFT JOIN "Levels" l ON a."Level_id" = l."ID_level"
-      LEFT JOIN "TypesOfAchievements" t ON a."Type_id" = t."ID_type"
-      WHERE ua."FK_user_id" = ?
-      ORDER BY ua."Date_received" DESC
+      SELECT ua.*, a.title, a.description, a.category, l.name as level_name, 
+             t.name as type_name, ua.points, ua.status
+      FROM userachievements ua
+      JOIN achievements a ON ua.achievementid = a.id
+      LEFT JOIN levels l ON a.levelid = l.id
+      LEFT JOIN typesofachievements t ON a.typeid = t.id
+      WHERE ua.userid = ?
+      ORDER BY ua.dateearned DESC
     `, [userId]);
     return rows;
   }
@@ -233,7 +232,7 @@ export class DatabaseStorage implements IStorage {
   async getUserKPI(userId: number): Promise<any> {
     const pool = await getConnection();
     const [rows] = await pool.execute(
-      'SELECT * FROM "KPI" WHERE "FK_user_id" = ?',
+      'SELECT * FROM kpi WHERE userid = ?',
       [userId]
     );
     return rows[0] || undefined;
