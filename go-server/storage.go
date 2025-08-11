@@ -1,15 +1,15 @@
-
 package main
 
 import (
 	"database/sql"
 	"fmt"
+	"time"
 )
 
 func GetUserByID(id int) (*User, error) {
 	user := &User{}
 	query := "SELECT id, firstname, lastname, email, phone, registrationdate FROM users WHERE id = $1"
-	
+
 	err := db.QueryRow(query, id).Scan(
 		&user.ID,
 		&user.FirstName,
@@ -18,11 +18,11 @@ func GetUserByID(id int) (*User, error) {
 		&user.Phone,
 		&user.RegistrationDate,
 	)
-	
+
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return user, nil
 }
 
@@ -34,7 +34,7 @@ func UpdateUser(id int, userData User) (*User, error) {
 		phone = COALESCE(NULLIF($5, ''), phone)
 		WHERE id = $1 
 		RETURNING id, firstname, lastname, email, phone, registrationdate`
-	
+
 	user := &User{}
 	err := db.QueryRow(query, id, userData.FirstName, userData.LastName, userData.Email, userData.Phone).Scan(
 		&user.ID,
@@ -44,11 +44,11 @@ func UpdateUser(id int, userData User) (*User, error) {
 		&user.Phone,
 		&user.RegistrationDate,
 	)
-	
+
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return user, nil
 }
 
@@ -63,13 +63,13 @@ func GetUserAchievements(userID int) ([]UserAchievement, error) {
 		LEFT JOIN typesofachievements t ON a.typeid = t.id
 		WHERE ua.userid = $1
 		ORDER BY ua.dateearned DESC`
-	
+
 	rows, err := db.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var achievements []UserAchievement
 	for rows.Next() {
 		var ua UserAchievement
@@ -92,7 +92,7 @@ func GetUserAchievements(userID int) ([]UserAchievement, error) {
 		}
 		achievements = append(achievements, ua)
 	}
-	
+
 	return achievements, nil
 }
 
@@ -101,15 +101,15 @@ func CreateUserAchievement(ua UserAchievement) (*UserAchievement, error) {
 		INSERT INTO userachievements (userid, achievementid, dateearned, points, status, description, documentpath)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING id, userid, achievementid, dateearned, points, status, description, documentpath`
-	
+
 	result := &UserAchievement{}
-	err := db.QueryRow(query, 
-		ua.UserID, 
-		ua.AchievementID, 
-		ua.DateEarned, 
-		ua.Points, 
-		ua.Status, 
-		ua.Description, 
+	err := db.QueryRow(query,
+		ua.UserID,
+		ua.AchievementID,
+		ua.DateEarned,
+		ua.Points,
+		ua.Status,
+		ua.Description,
 		ua.DocumentPath).Scan(
 		&result.ID,
 		&result.UserID,
@@ -120,11 +120,11 @@ func CreateUserAchievement(ua UserAchievement) (*UserAchievement, error) {
 		&result.Description,
 		&result.DocumentPath,
 	)
-	
+
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return result, nil
 }
 
@@ -142,13 +142,13 @@ func GetAllAchievements() ([]Achievement, error) {
 		LEFT JOIN levels l ON a.levelid = l.id
 		LEFT JOIN typesofachievements t ON a.typeid = t.id
 		ORDER BY a.title`
-	
+
 	rows, err := db.Query(query)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var achievements []Achievement
 	for rows.Next() {
 		var a Achievement
@@ -167,7 +167,7 @@ func GetAllAchievements() ([]Achievement, error) {
 		}
 		achievements = append(achievements, a)
 	}
-	
+
 	return achievements, nil
 }
 
@@ -204,7 +204,7 @@ func GetProjects() ([]Project, error) {
 func GetUserKPI(userID int) (*KPI, error) {
 	kpi := &KPI{}
 	query := "SELECT id, userid, academicachievements, scientificachievements, sportsachievements, culturalachievements, totalpoints, lastupdated FROM kpi WHERE userid = $1"
-	
+
 	err := db.QueryRow(query, userID).Scan(
 		&kpi.ID,
 		&kpi.UserID,
@@ -215,32 +215,32 @@ func GetUserKPI(userID int) (*KPI, error) {
 		&kpi.TotalPoints,
 		&kpi.LastUpdated,
 	)
-	
+
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("KPI not found for user %d", userID)
 	}
-	
+
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return kpi, nil
 }
 
 func UpdateUserKPI(userID int, kpiData KPI) (*KPI, error) {
 	// Проверяем, есть ли уже запись KPI для пользователя
 	_, err := GetUserKPI(userID)
-	
+
 	var query string
 	var result *KPI = &KPI{}
-	
+
 	if err != nil {
 		// Создаем новую запись
 		query = `
 			INSERT INTO kpi (userid, academicachievements, scientificachievements, sportsachievements, culturalachievements, totalpoints, lastupdated)
 			VALUES ($1, $2, $3, $4, $5, $6, NOW())
 			RETURNING id, userid, academicachievements, scientificachievements, sportsachievements, culturalachievements, totalpoints, lastupdated`
-		
+
 		err = db.QueryRow(query,
 			userID,
 			kpiData.AcademicAchievements,
@@ -269,7 +269,7 @@ func UpdateUserKPI(userID int, kpiData KPI) (*KPI, error) {
 				lastupdated = NOW()
 			WHERE userid = $1
 			RETURNING id, userid, academicachievements, scientificachievements, sportsachievements, culturalachievements, totalpoints, lastupdated`
-		
+
 		err = db.QueryRow(query,
 			userID,
 			kpiData.AcademicAchievements,
@@ -287,11 +287,11 @@ func UpdateUserKPI(userID int, kpiData KPI) (*KPI, error) {
 			&result.LastUpdated,
 		)
 	}
-	
+
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return result, nil
 }
 
@@ -303,13 +303,13 @@ func GetUserCourses(userID int) ([]map[string]interface{}, error) {
 		INNER JOIN usercourses uc ON c.id = uc.courseid
 		WHERE uc.userid = $1
 		ORDER BY uc.enrollmentdate DESC`
-	
+
 	rows, err := db.Query(query, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var courses []map[string]interface{}
 	for rows.Next() {
 		var course = make(map[string]interface{})
@@ -317,12 +317,12 @@ func GetUserCourses(userID int) ([]map[string]interface{}, error) {
 		var name string
 		var enrollmentDate, completionDate sql.NullTime
 		var grade sql.NullString
-		
+
 		err := rows.Scan(&id, &name, &enrollmentDate, &completionDate, &grade)
 		if err != nil {
 			return nil, err
 		}
-		
+
 		course["id"] = id
 		course["name"] = name
 		if enrollmentDate.Valid {
@@ -334,10 +334,10 @@ func GetUserCourses(userID int) ([]map[string]interface{}, error) {
 		if grade.Valid {
 			course["grade"] = grade.String
 		}
-		
+
 		courses = append(courses, course)
 	}
-	
+
 	return courses, nil
 }
 
@@ -350,7 +350,7 @@ func GetAssessmentData(userID int) ([]map[string]interface{}, error) {
 		LEFT JOIN courses c ON ad.courseid = c.id
 		WHERE ad.userid = $1
 		ORDER BY ad.assessmentdate DESC`
-	
+
 	return queryGenericData(query, userID)
 }
 
@@ -362,7 +362,7 @@ func GetDiagnosticData(userID int) ([]map[string]interface{}, error) {
 		LEFT JOIN diagnostictools dt ON dd.toolid = dt.id
 		WHERE dd.userid = $1
 		ORDER BY dd.testdate DESC`
-	
+
 	return queryGenericData(query, userID)
 }
 
@@ -373,7 +373,7 @@ func GetUserProjects(userID int) ([]map[string]interface{}, error) {
 		INNER JOIN userprojects up ON p.id = up.projectid
 		WHERE up.userid = $1
 		ORDER BY up.participationdate DESC`
-	
+
 	return queryGenericData(query, userID)
 }
 
@@ -385,7 +385,7 @@ func GetParticipationData(userID int) ([]map[string]interface{}, error) {
 		LEFT JOIN activities a ON pd.activityid = a.id
 		WHERE pd.userid = $1
 		ORDER BY pd.participationdate DESC`
-	
+
 	return queryGenericData(query, userID)
 }
 
@@ -396,7 +396,7 @@ func queryLevels(query string) ([]Level, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var levels []Level
 	for rows.Next() {
 		var l Level
@@ -406,7 +406,7 @@ func queryLevels(query string) ([]Level, error) {
 		}
 		levels = append(levels, l)
 	}
-	
+
 	return levels, nil
 }
 
@@ -416,7 +416,7 @@ func queryTypes(query string) ([]TypeOfAchievement, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var types []TypeOfAchievement
 	for rows.Next() {
 		var t TypeOfAchievement
@@ -426,7 +426,7 @@ func queryTypes(query string) ([]TypeOfAchievement, error) {
 		}
 		types = append(types, t)
 	}
-	
+
 	return types, nil
 }
 
@@ -436,7 +436,7 @@ func queryActivities(query string) ([]Activity, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var activities []Activity
 	for rows.Next() {
 		var a Activity
@@ -446,7 +446,7 @@ func queryActivities(query string) ([]Activity, error) {
 		}
 		activities = append(activities, a)
 	}
-	
+
 	return activities, nil
 }
 
@@ -456,7 +456,7 @@ func queryCourses(query string) ([]Course, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var courses []Course
 	for rows.Next() {
 		var c Course
@@ -466,7 +466,7 @@ func queryCourses(query string) ([]Course, error) {
 		}
 		courses = append(courses, c)
 	}
-	
+
 	return courses, nil
 }
 
@@ -476,7 +476,7 @@ func queryCompetencies(query string) ([]Competency, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var competencies []Competency
 	for rows.Next() {
 		var c Competency
@@ -486,7 +486,7 @@ func queryCompetencies(query string) ([]Competency, error) {
 		}
 		competencies = append(competencies, c)
 	}
-	
+
 	return competencies, nil
 }
 
@@ -496,7 +496,7 @@ func queryProjects(query string) ([]Project, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var projects []Project
 	for rows.Next() {
 		var p Project
@@ -506,7 +506,7 @@ func queryProjects(query string) ([]Project, error) {
 		}
 		projects = append(projects, p)
 	}
-	
+
 	return projects, nil
 }
 
@@ -516,39 +516,39 @@ func queryGenericData(query string, userID int) ([]map[string]interface{}, error
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	columns, err := rows.Columns()
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var result []map[string]interface{}
 	for rows.Next() {
 		values := make([]interface{}, len(columns))
 		valuePtrs := make([]interface{}, len(columns))
-		
+
 		for i := range columns {
 			valuePtrs[i] = &values[i]
 		}
-		
+
 		err := rows.Scan(valuePtrs...)
 		if err != nil {
 			return nil, err
 		}
-		
+
 		row := make(map[string]interface{})
 		for i, col := range columns {
 			val := values[i]
-			
+
 			if b, ok := val.([]byte); ok {
 				row[col] = string(b)
 			} else {
 				row[col] = val
 			}
 		}
-		
+
 		result = append(result, row)
 	}
-	
+
 	return result, nil
 }
