@@ -1,10 +1,10 @@
-// Клиент для работы с PHP API системы ИрГУПС
-const PHP_API_BASE_URL = 'http://localhost:8080';
+// Клиент для работы с Go API системы ИрГУПС
+const GO_API_BASE_URL = 'http://localhost:5000';
 
-export class PhpApiClient {
+export class GoApiClient {
   private baseUrl: string;
 
-  constructor(baseUrl: string = PHP_API_BASE_URL) {
+  constructor(baseUrl: string = GO_API_BASE_URL) {
     this.baseUrl = baseUrl;
   }
 
@@ -132,4 +132,7 @@ export class PhpApiClient {
 }
 
 // Экспорт экземпляра клиента
-export const phpApiClient = new PhpApiClient();
+export const goApiClient = new GoApiClient();
+
+// Для обратной совместимости
+export const phpApiClient = goApiClient;
