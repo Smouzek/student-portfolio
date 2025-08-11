@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	"time"
 )
 
 func GetUserByID(id int) (*User, error) {
