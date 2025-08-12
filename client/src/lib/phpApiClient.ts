@@ -31,30 +31,19 @@ export class GoApiClient {
 
       return await response.json();
     } catch (error) {
-      console.error("PHP API request failed:", error);
+      console.error("Go API request failed:", error);
       throw error;
     }
   }
 
-  // Методы для работы с пользователями
-  async getUser(id: number) {
-    return this.request(`/users/${id}`);
+  // Тестовый метод для проверки работы Go API
+  async testConnection() {
+    return this.request("/test");
   }
 
-  async updateUser(id: number, userData: any) {
-    return this.request(`/users/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(userData),
-    });
   }
 
-  // Методы для работы с достижениями
-  async getUserAchievements(userId: number) {
-    return this.request(`/users/${userId}/achievements`);
-  }
-
-  async createUserAchievement(userId: number, achievementData: any) {
-    return this.request(`/users/${userId}/achievements`, {
+export const goApiClient = new GoApiClient();ents`, {
       method: "POST",
       body: JSON.stringify(achievementData),
     });

@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Check, X } from "lucide-react";
-import { phpApiClient } from '@/lib/phpApiClient';
+import { Loader2, Check, X, Server } from "lucide-react";
+import { goApiClient } from '@/lib/phpApiClient';
 
 interface ApiTestResult {
   endpoint: string;
@@ -13,58 +14,31 @@ interface ApiTestResult {
 }
 
 export default function ApiTest() {
-  const [testResults, setTestResults] = useState<ApiTestResult[]>([]);
+  const [testResult, setTestResult] = useState<ApiTestResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
 
-  const testEndpoints = [
-    { name: 'Тест подключения', endpoint: 'testConnection' },
-    { name: 'Получить пользователей', endpoint: 'getUser', params: [1] },
-    { name: 'Получить достижения', endpoint: 'getAllAchievements' },
-    { name: 'Получить уровни', endpoint: 'getLevels' },
-    { name: 'Получить типы достижений', endpoint: 'getTypesOfAchievements' },
-    { name: 'Получить курсы', endpoint: 'getCourses' },
-    { name: 'Получить компетенции', endpoint: 'getCompetencies' },
-    { name: 'Получить KPI пользователя', endpoint: 'getUserKPI', params: [1] },
-    { name: 'Получить достижения пользователя', endpoint: 'getUserAchievements', params: [1] },
-  ];
-
-  const runTests = async () => {
+  const runConnectionTest = async () => {
     setIsRunning(true);
-    setTestResults([]);
+    setTestResult({
+      endpoint: 'Тест подключения к Go серверу',
+      status: 'pending'
+    });
 
-    for (const test of testEndpoints) {
-      const result: ApiTestResult = {
-        endpoint: test.name,
-        status: 'pending'
-      };
+    try {
+      const data = await goApiClient.testConnection();
+      console.log('Connection test result:', data);
 
-      setTestResults(prev => [...prev, result]);
-
-      try {
-        const method = phpApiClient[test.endpoint as keyof typeof phpApiClient] as any;
-        const data = test.params ? await method(...test.params) : await method();
-        console.log(method);
-        console.log(data);
-
-        setTestResults(prev => 
-          prev.map(r => 
-            r.endpoint === test.name 
-              ? { ...r, status: 'success' as const, data }
-              : r
-          )
-        );
-      } catch (error) {
-        setTestResults(prev => 
-          prev.map(r => 
-            r.endpoint === test.name 
-              ? { ...r, status: 'error' as const, error: error instanceof Error ? error.message : 'Неизвестная ошибка' }
-              : r
-          )
-        );
-      }
-
-      // Небольшая задержка между тестами
-      await new Promise(resolve => setTimeout(resolve, 500));
+      setTestResult({
+        endpoint: 'Тест подключения к Go серверу',
+        status: 'success',
+        data
+      });
+    } catch (error) {
+      setTestResult({
+        endpoint: 'Тест подключения к Go серверу',
+        status: 'error',
+        error: error instanceof Error ? error.message : 'Неизвестная ошибка'
+      });
     }
 
     setIsRunning(false);
@@ -95,89 +69,89 @@ export default function ApiTest() {
   return (
     <div className="container mx-auto p-6">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Тестирование PHP API</h1>
+        <h1 className="text-3xl font-bold text-gray-900">Тестирование Go API</h1>
         <p className="text-gray-600 mt-2">
-          Проверка интеграции с системой цифрового портфолио ИрГУПС
+          Проверка подключения к серверу Go на порту 5001
         </p>
       </div>
 
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Тестирование API endpoints</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <Server className="h-5 w-5" />
+            Тестирование подключения
+          </CardTitle>
           <CardDescription>
-            Проверка работоспособности всех endpoints PHP API
+            Проверка работоспособности Go сервера
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button 
-            onClick={runTests} 
+            onClick={runConnectionTest} 
             disabled={isRunning}
             className="w-full mb-4"
           >
             {isRunning ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Выполняется тестирование...
+                Проверка подключения...
               </>
             ) : (
-              'Запустить тесты'
+              'Проверить подключение'
             )}
           </Button>
 
-          <div className="space-y-3">
-            {testResults.map((result, index) => (
-              <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                <div className="flex items-center space-x-3">
-                  {getStatusIcon(result.status)}
-                  <span className="font-medium">{result.endpoint}</span>
-                </div>
-                <div className="flex items-center space-x-3">
-                  {getStatusBadge(result.status)}
-                  {result.data && (
-                    <span className="text-sm text-gray-500">
-                      {Array.isArray(result.data) ? `${result.data.length} записей` : 'Данные получены'}
-                    </span>
-                  )}
-                </div>
+          {testResult && (
+            <div className="flex items-center justify-between p-3 border rounded-lg">
+              <div className="flex items-center space-x-3">
+                {getStatusIcon(testResult.status)}
+                <span className="font-medium">{testResult.endpoint}</span>
               </div>
-            ))}
-          </div>
+              <div className="flex items-center space-x-3">
+                {getStatusBadge(testResult.status)}
+                {testResult.data && (
+                  <span className="text-sm text-gray-500">
+                    Сервер отвечает
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      {testResults.length > 0 && (
+      {testResult && (
         <Card>
           <CardHeader>
             <CardTitle>Детали тестирования</CardTitle>
             <CardDescription>
-              Подробная информация о результатах тестов
+              Подробная информация о результате теста
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {testResults.map((result, index) => (
-                <div key={index} className="border-l-4 border-gray-200 pl-4">
-                  <h4 className="font-semibold flex items-center gap-2">
-                    {getStatusIcon(result.status)}
-                    {result.endpoint}
-                  </h4>
-                  
-                  {result.status === 'success' && result.data && (
-                    <div className="mt-2">
-                      <p className="text-sm text-gray-600 mb-2">Результат:</p>
-                      <pre className="bg-gray-100 p-2 rounded text-xs overflow-auto max-h-32">
-                        {JSON.stringify(result.data, null, 2)}
-                      </pre>
-                    </div>
-                  )}
-                  
-                  {result.status === 'error' && result.error && (
-                    <div className="mt-2">
-                      <p className="text-sm text-red-600">Ошибка: {result.error}</p>
-                    </div>
-                  )}
+            <div className="border-l-4 border-gray-200 pl-4">
+              <h4 className="font-semibold flex items-center gap-2">
+                {getStatusIcon(testResult.status)}
+                {testResult.endpoint}
+              </h4>
+              
+              {testResult.status === 'success' && testResult.data && (
+                <div className="mt-2">
+                  <p className="text-sm text-gray-600 mb-2">Ответ сервера:</p>
+                  <pre className="bg-gray-100 p-2 rounded text-xs overflow-auto max-h-32">
+                    {JSON.stringify(testResult.data, null, 2)}
+                  </pre>
                 </div>
-              ))}
+              )}
+              
+              {testResult.status === 'error' && testResult.error && (
+                <div className="mt-2">
+                  <p className="text-sm text-red-600">Ошибка: {testResult.error}</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Убедитесь, что Go сервер запущен на порту 5001
+                  </p>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
