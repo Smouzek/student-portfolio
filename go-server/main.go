@@ -31,7 +31,7 @@ func main() {
 	// Получение порта из переменной окружения или использование 5000 по умолчанию
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "5000"
+		port = "5001"
 	}
 
 	log.Printf("Server starting on port %s", port)

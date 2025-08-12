@@ -1,5 +1,5 @@
 // Клиент для работы с Go API системы ИрГУПС
-const GO_API_BASE_URL = 'http://localhost:5000';
+const GO_API_BASE_URL = "http://localhost:5001";
 
 export class GoApiClient {
   private baseUrl: string;
@@ -8,12 +8,15 @@ export class GoApiClient {
     this.baseUrl = baseUrl;
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {},
+  ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
-    
+
     const defaultOptions: RequestInit = {
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         ...options.headers,
       },
       ...options,
@@ -21,14 +24,14 @@ export class GoApiClient {
 
     try {
       const response = await fetch(url, defaultOptions);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
-      console.error('PHP API request failed:', error);
+      console.error("PHP API request failed:", error);
       throw error;
     }
   }
@@ -40,7 +43,7 @@ export class GoApiClient {
 
   async updateUser(id: number, userData: any) {
     return this.request(`/users/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(userData),
     });
   }
@@ -52,44 +55,44 @@ export class GoApiClient {
 
   async createUserAchievement(userId: number, achievementData: any) {
     return this.request(`/users/${userId}/achievements`, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(achievementData),
     });
   }
 
   async deleteUserAchievement(achievementId: number) {
     return this.request(`/achievements/${achievementId}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
   }
 
   async getAllAchievements() {
-    return this.request('/achievements');
+    return this.request("/achievements");
   }
 
   // Методы для работы с справочниками
   async getLevels() {
-    return this.request('/levels');
+    return this.request("/levels");
   }
 
   async getTypesOfAchievements() {
-    return this.request('/types');
+    return this.request("/types");
   }
 
   async getActivities() {
-    return this.request('/activities');
+    return this.request("/activities");
   }
 
   async getCourses() {
-    return this.request('/courses');
+    return this.request("/courses");
   }
 
   async getCompetencies() {
-    return this.request('/competencies');
+    return this.request("/competencies");
   }
 
   async getProjects() {
-    return this.request('/projects');
+    return this.request("/projects");
   }
 
   // Методы для работы с KPI
@@ -99,7 +102,7 @@ export class GoApiClient {
 
   async updateUserKPI(userId: number, kpiData: any) {
     return this.request(`/users/${userId}/kpi`, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(kpiData),
     });
   }
@@ -127,7 +130,7 @@ export class GoApiClient {
 
   // Тестовый метод для проверки работы API
   async testConnection() {
-    return this.request('/test.php');
+    return this.request("/test.php");
   }
 }
 

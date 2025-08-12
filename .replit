@@ -3,7 +3,7 @@ run = "npm run dev"
 
 [nix]
 channel = "stable-24_05"
-packages = ["go"]
+packages = ["go", "lsof"]
 
 [deployment]
 run = ["sh", "-c", "npm run dev"]
@@ -12,8 +12,11 @@ run = ["sh", "-c", "npm run dev"]
 localPort = 5000
 externalPort = 80
 
+[[ports]]
+localPort = 5001
+externalPort = 3000
+
 [workflows]
-runButton = "Go Server"
 
 [[workflows.workflow]]
 name = "Go Server"
@@ -23,3 +26,12 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd go-server && go mod tidy && go run ."
+
+[[workflows.workflow]]
+name = "react-client"
+mode = "sequential"
+author = 44014580
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd client && npm start"
