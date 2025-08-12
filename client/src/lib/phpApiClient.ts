@@ -43,6 +43,3 @@ export class GoApiClient {
 }
 
 export const goApiClient = new GoApiClient();
-
-// Для обратной совместимости
-export const phpApiClient = goApiClient;

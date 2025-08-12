@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, X, Server } from "lucide-react";
-import { goApiClient } from '@/lib/phpApiClient';
+import { goApiClient } from '@/lib/goApiClient';
 
 interface ApiTestResult {
   endpoint: string;
